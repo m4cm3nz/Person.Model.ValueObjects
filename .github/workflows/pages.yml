@@ -2,7 +2,7 @@ name: Deploy Playground to GitHub Pages
 
 on:
   push:
-    branches: [master]
+    branches: [ master ]
     paths:
       - 'Person.Model.ValueObjects.Playground/**'
       - 'Person.Model.ValueObjects/**'
@@ -11,8 +11,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # Allow one concurrent deployment, skipping runs queued between the run in-progress and latest.
 concurrency:
@@ -23,10 +21,12 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6.1.0
         with:
           dotnet-version: '10.0.x'
 
@@ -42,17 +42,20 @@ jobs:
           touch publish/wwwroot/.nojekyll
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v3.0.1
         with:
           path: publish/wwwroot
 
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write     # deploy to GitHub Pages
+      id-token: write  # OIDC token required by actions/deploy-pages
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v4.0.5
