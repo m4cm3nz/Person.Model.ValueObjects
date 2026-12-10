@@ -3,19 +3,26 @@
 	<PropertyGroup>
 		<TargetFramework>net10.0</TargetFramework>
 		<Nullable>enable</Nullable>
-		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+		<PackageId>Person.Model.ValueObjects</PackageId>
+		<Title>Person.Model.ValueObjects</Title>
 		<Authors>Rafael Mac Menz</Authors>
 		<Company>McMenz IT</Company>
-		<Description>A .NET 10.0 collection with value objects that model Brazilian person domain properties</Description>
-		<NeutralLanguage>pt-BR</NeutralLanguage>
+		<Description>Value objects for Brazilian person and company data (CPF, CNPJ, PIS, CNH, CEP, landline, mobile, email and card number) that validate on construction, format for display and serialize with System.Text.Json. Targets net10.0.</Description>
+		<NeutralLanguage>en</NeutralLanguage>
 		<RepositoryUrl>https://github.com/m4cm3nz/Person.Model.ValueObjects</RepositoryUrl>
 		<RepositoryType>git</RepositoryType>
-		<PackageTags>value-object cnpj cpf mobile landline cardnumber luhn brazil brazilian person</PackageTags>
+		<PackageTags>value-object cnpj cpf pis cnh cep mobile landline email cardnumber luhn json brazil brazilian person</PackageTags>
 		<PackageReleaseNotes>See CHANGELOG.md</PackageReleaseNotes>
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
 		<PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
 		<PackageProjectUrl>https://github.com/m4cm3nz/Person.Model.ValueObjects</PackageProjectUrl>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+		<!-- CS1591: 105 public types and members (equality members, operators, JSON converters, IPhoneNumber)
+		     have no XML docs yet. The missing docs are tracked for later; remove this line when they are written. -->
+		<NoWarn>$(NoWarn);CS1591</NoWarn>
+		<EnablePackageValidation>true</EnablePackageValidation>
+		<PackageValidationBaselineVersion>10.0.1</PackageValidationBaselineVersion>
 		<Version>10.0.1</Version>
 		<AssemblyVersion>10.0.1.0</AssemblyVersion>
 	</PropertyGroup>
