@@ -12,6 +12,8 @@ namespace Person.Model.ValueObjects.Json
         {
             if (reader.TokenType == JsonTokenType.Null)
                 throw new JsonException("Mobile cannot be null. Use Mobile? for nullable.");
+            if (reader.TokenType == JsonTokenType.StartObject)
+                return new(LegacyJson.ReadPhoneRaw(ref reader, "Mobile")); // 8.0.0 shape
             if (reader.TokenType != JsonTokenType.String)
                 throw new JsonException($"Expected a JSON string for Mobile, got {reader.TokenType}.");
             return new(reader.GetString()!);

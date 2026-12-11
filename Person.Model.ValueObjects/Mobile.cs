@@ -15,7 +15,7 @@ namespace Person.Model.ValueObjects
     /// </para>
     /// </summary>
     [JsonConverter(typeof(MobileConverter))]
-    public readonly struct Mobile : IPhoneNumber, IEquatable<Mobile>
+    public struct Mobile : IPhoneNumber, IEquatable<Mobile>
     {
         private const int MaxInputLength = 30;
         private const string InvalidMessage =
@@ -24,8 +24,18 @@ namespace Person.Model.ValueObjects
         /// <summary>Canonical form: <c>CountryCode + AreaCode + Number</c> (digits only).</summary>
         public string Raw { get; }
 
-        /// <summary>Country calling code (DDI). Defaults to <c>"55"</c> when not supplied in the input.</summary>
-        public string CountryCode { get; }
+        /// <summary>
+        /// Country calling code (DDI). Defaults to <c>"55"</c> when not supplied in the input.
+        /// The setter is kept for compatibility with 8.0.0. It does not validate the value and does not change <see cref="Raw"/>.
+        /// </summary>
+        public string CountryCode
+        {
+            get => _countryCode;
+            [Obsolete("Kept for compatibility with 8.0.0. The setter does not validate the value. Create a new Mobile instead.")]
+            set => _countryCode = value;
+        }
+
+        private string _countryCode;
 
         /// <summary>Two-digit area code (DDD).</summary>
         public string AreaCode { get; }
@@ -53,10 +63,10 @@ namespace Person.Model.ValueObjects
 
             var country = PhoneNumberHelper.ExtractDigits(match.Groups[1].Value);
 
-            CountryCode = string.IsNullOrEmpty(country) ? PhoneNumberHelper.DefaultCountryCode : country;
+            _countryCode = string.IsNullOrEmpty(country) ? PhoneNumberHelper.DefaultCountryCode : country;
             AreaCode = PhoneNumberHelper.ExtractDigits(match.Groups[2].Value);
             Number = PhoneNumberHelper.ExtractDigits(match.Groups[3].Value);
-            Raw = CountryCode + AreaCode + Number;
+            Raw = _countryCode + AreaCode + Number;
         }
 
         /// <summary>Returns the phone number formatted as: <c>+55 (51) 93635-1064</c>.</summary>
@@ -77,6 +87,11 @@ namespace Person.Model.ValueObjects
 
             return new Mobile(phone);
         }
+
+        /// <summary>8.0.0 helper: the digits of <paramref name="value"/>, concatenated.</summary>
+        [Obsolete("Kept for compatibility with 8.0.0. Read the Raw, CountryCode, AreaCode and Number properties of the value object instead. A future major version will remove it.")]
+        public static string GetOnlyNumbersFrom(string value) =>
+            string.Join(null, Regex.Matches(value, @"[0-9]+"));
 
         public bool Equals(Mobile other) => Raw == other.Raw;
         public override bool Equals(object? obj) => obj is Mobile other && Equals(other);

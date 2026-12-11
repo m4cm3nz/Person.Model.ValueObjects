@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Text.Json.Serialization;
 using Person.Model.ValueObjects.Json;
 
@@ -128,6 +129,54 @@ namespace Person.Model.ValueObjects
             var trimmed = buf[..n].Trim();
             if (trimmed.Length == value.Length) return value;
             return new string(trimmed);
+        }
+
+        private const string CompatibilityNote =
+            "Kept for compatibility with 8.0.0. Use CNPJ.IsValid(string) or the CNPJ constructor instead. " +
+            "A future major version will remove it.";
+
+        /// <summary>8.0.0 helper: <c>true</c> when the string is not 14 numeric characters.</summary>
+        [Obsolete(CompatibilityNote)]
+        public static bool IsOutOfRange(string number) =>
+            !(IsFourteenLength(number) && IsNumeric(number));
+
+        /// <summary>8.0.0 helper: <c>true</c> when every character is a number.</summary>
+        [Obsolete(CompatibilityNote)]
+        public static bool IsNumeric(string value) =>
+            value.All(char.IsNumber);
+
+        /// <summary>8.0.0 helper: <c>true</c> when the string has 14 characters.</summary>
+        [Obsolete(CompatibilityNote)]
+        public static bool IsFourteenLength(string number) =>
+            number.Length == CnpjLength;
+
+        /// <summary>8.0.0 helper: the 2 check digits of an unmasked, numeric CNPJ string, without validating them.</summary>
+        [Obsolete("Kept for compatibility with 8.0.0. Use new CNPJ(value).CheckNumber instead. A future major version will remove it.")]
+        public static string GetCheckNumberFrom(string number)
+        {
+            GuardArgument(number);
+            return number.Substring(NumberLength, CheckNumberLength);
+        }
+
+        /// <summary>8.0.0 helper: the first 12 digits of an unmasked, numeric CNPJ string, without validating the check digits.</summary>
+        [Obsolete("Kept for compatibility with 8.0.0. Use new CNPJ(value).Number instead. A future major version will remove it.")]
+        public static string GetNumberFrom(string number)
+        {
+            GuardArgument(number);
+            return number.Substring(0, NumberLength);
+        }
+
+        private static void GuardArgument(string cnpj)
+        {
+            if (cnpj == null)
+                throw new ArgumentNullException(nameof(cnpj),
+                    "Não é possível criar um CNPJ a partir de um valor nulo.");
+
+#pragma warning disable CS0618 // the 8.0.0 helpers are obsolete for callers; the guard keeps the 8.0.0 behavior
+            if (IsOutOfRange(cnpj))
+#pragma warning restore CS0618
+                throw new ArgumentOutOfRangeException(
+                    $"Era esperado uma string numérica de {CnpjLength} dígitos", nameof(cnpj));
         }
 
         public bool Equals(CNPJ other) => _raw == other._raw;

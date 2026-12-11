@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Text.Json.Serialization;
 using Person.Model.ValueObjects.Json;
 
@@ -11,7 +12,7 @@ namespace Person.Model.ValueObjects
     /// Accepts input with or without the formatting mask (<c>123.456.789-09</c>).
     /// </summary>
     [JsonConverter(typeof(CpfConverter))]
-    public readonly struct CPF : IEquatable<CPF>
+    public struct CPF : IEquatable<CPF>
     {
         private const int CheckNumberLength = 2;
         private const int NumberLength = 9;
@@ -19,13 +20,34 @@ namespace Person.Model.ValueObjects
         private const int Modulus = 11;
         private const int MaxInputLength = 20;
 
-        private readonly string _raw;
+        private string _raw;
+        private string _number;
+        private string _checkNumber;
 
-        /// <summary>The first 9 digits: taxpayer root.</summary>
-        public string Number { get; }
+        /// <summary>
+        /// The first 9 digits: taxpayer root.
+        /// The setter is kept for compatibility with 8.0.0. It does not validate the value.
+        /// </summary>
+        public string Number
+        {
+            get => _number;
+            [Obsolete("Kept for compatibility with 8.0.0. The setter does not validate the value. Create a new CPF instead.")]
+            set { _number = value; _raw = Join(_number, _checkNumber); }
+        }
 
-        /// <summary>The 2 check digits.</summary>
-        public string CheckNumber { get; }
+        /// <summary>
+        /// The 2 check digits.
+        /// The setter is kept for compatibility with 8.0.0. It does not validate the value.
+        /// </summary>
+        public string CheckNumber
+        {
+            get => _checkNumber;
+            [Obsolete("Kept for compatibility with 8.0.0. The setter does not validate the value. Create a new CPF instead.")]
+            set { _checkNumber = value; _raw = Join(_number, _checkNumber); }
+        }
+
+        private static string Join(string number, string checkNumber) =>
+            number is null && checkNumber is null ? null! : number + checkNumber;
 
         public static implicit operator string(CPF cpf) => cpf._raw;
 
@@ -73,8 +95,8 @@ namespace Person.Model.ValueObjects
                 throw new InvalidCastException(
                     "A cadeia de caracteres informada não corresponde a um CPF válido.");
 
-            Number = value[..NumberLength];
-            CheckNumber = value[NumberLength..];
+            _number = value[..NumberLength];
+            _checkNumber = value[NumberLength..];
             _raw = value;
         }
 
@@ -94,6 +116,54 @@ namespace Person.Model.ValueObjects
             if (value.Length > MaxInputLength) return false;
             value = StripMask(value);
             return Patterns.CpfFormat().IsMatch(value) && Internal.IsValid(value);
+        }
+
+        private const string CompatibilityNote =
+            "Kept for compatibility with 8.0.0. Use CPF.IsValid(string) or the CPF constructor instead. " +
+            "A future major version will remove it.";
+
+        /// <summary>8.0.0 helper: <c>true</c> when the string is not 11 numeric characters.</summary>
+        [Obsolete(CompatibilityNote)]
+        public static bool IsOutOfRange(string number) =>
+            !(IsElevenLength(number) && IsNumeric(number));
+
+        /// <summary>8.0.0 helper: <c>true</c> when every character is a number.</summary>
+        [Obsolete(CompatibilityNote)]
+        public static bool IsNumeric(string value) =>
+            value.All(char.IsNumber);
+
+        /// <summary>8.0.0 helper: <c>true</c> when the string has 11 characters.</summary>
+        [Obsolete(CompatibilityNote)]
+        public static bool IsElevenLength(string value) =>
+            value.Length == CpfLength;
+
+        /// <summary>8.0.0 helper: the 2 check digits of an unmasked CPF string, without validating them.</summary>
+        [Obsolete("Kept for compatibility with 8.0.0. Use new CPF(value).CheckNumber instead. A future major version will remove it.")]
+        public static string GetCheckNumberFrom(string number)
+        {
+            GuardArgument(number);
+            return number.Substring(NumberLength, CheckNumberLength);
+        }
+
+        /// <summary>8.0.0 helper: the first 9 digits of an unmasked CPF string, without validating the check digits.</summary>
+        [Obsolete("Kept for compatibility with 8.0.0. Use new CPF(value).Number instead. A future major version will remove it.")]
+        public static string GetNumberFrom(string number)
+        {
+            GuardArgument(number);
+            return number.Substring(0, NumberLength);
+        }
+
+        private static void GuardArgument(string number)
+        {
+            if (number == null)
+                throw new ArgumentNullException(nameof(number),
+                    "Não é possível criar um CPF a partir de um valor nulo.");
+
+#pragma warning disable CS0618 // the 8.0.0 helpers are obsolete for callers; the guard keeps the 8.0.0 behavior
+            if (IsOutOfRange(number))
+#pragma warning restore CS0618
+                throw new ArgumentOutOfRangeException(
+                    $"Era esperado uma string numérica de {CpfLength} dígitos", nameof(number));
         }
 
         /// <summary>

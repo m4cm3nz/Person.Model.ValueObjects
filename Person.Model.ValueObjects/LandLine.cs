@@ -78,6 +78,11 @@ namespace Person.Model.ValueObjects
             return new LandLine(phone);
         }
 
+        /// <summary>8.0.0 helper: the digits of <paramref name="value"/>, concatenated.</summary>
+        [Obsolete("Kept for compatibility with 8.0.0. Read the Raw, CountryCode, AreaCode and Number properties of the value object instead. A future major version will remove it.")]
+        public static string GetOnlyNumbersFrom(string value) =>
+            string.Join(null, Regex.Matches(value, @"[0-9]+"));
+
         public bool Equals(LandLine other) => Raw == other.Raw;
         public override bool Equals(object? obj) => obj is LandLine other && Equals(other);
         public override int GetHashCode() => Raw?.GetHashCode() ?? 0;
