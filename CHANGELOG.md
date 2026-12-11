@@ -4,8 +4,12 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [10.0.2] - 2026-12-11
+
 ### Added
 
+- `JsonSerializerOptions.UseLegacyJsonFormat()` (extension in `Person.Model.ValueObjects.Json`): opt in to writing `CPF`, `CNPJ`, `Mobile` and `LandLine` as the 8.0.0 JSON objects, for systems where a service that still runs 8.0.0 reads the JSON. The default write stays a string. In the phone objects, `Raw` is the canonical digits-only form.
+- CI check of the public API against the published 8.0.0 package (`eng/check-api-compat.sh`, `Microsoft.DotNet.ApiCompat.Tool`). It is permanent: it keeps 8.0.0 clients safe while 10.x is supported. The only accepted difference is that `LandLineConverter` derives from `JsonConverter<LandLine>` (8.0.0: `JsonConverter<LandLine?>`), listed in `eng/ApiCompatSuppressions.xml`.
 - `CEP` value object: Brazilian postal code (Correios), 8-digit numeric, mask `XXXXX-XXX`. Follows the same `readonly struct` + `[JsonConverter(typeof(CepConverter))]` pattern as all other types in the library.
 - `PIS` value object: Brazilian worker identification number (also known as NIS / PASEP), 11-digit numeric with a weighted check digit (mod 11, weights `3,2,9,8,7,6,5,4,3,2`), mask `XXX.XXXXX.XX-X`.
 - `Email` value object: email address validated against a practical subset of RFC 5321/5322. Normalized to lowercase on construction. Exposes `Local` and `Domain` properties.
@@ -29,6 +33,8 @@ All notable changes to this project are documented in this file. The format is b
 
 ### Fixed
 
+- Restored the 8.0.0 public API that 10.0.0 removed, so clients of 8.0.0 can update without code changes (#40). The members have the 8.0.0 signatures and behavior and are marked `[Obsolete]` (no removal version yet): `CPF` and `CNPJ` `IsOutOfRange`, `IsNumeric`, `IsElevenLength` / `IsFourteenLength`, `GetNumberFrom`, `GetCheckNumberFrom`; `LandLine.GetOnlyNumbersFrom`; `Mobile.GetOnlyNumbersFrom`; `Json.PhoneNumberFactory.Write`. The setters of `CPF.Number`, `CPF.CheckNumber` and `Mobile.CountryCode` are back too (C# cannot mark a setter alone as obsolete, so their XML docs say not to use them). `CPF`, `Mobile` and `LandLine` are no longer `readonly struct` for this reason (`LandLine` only for consistency with `Mobile`).
+- The converters of `CPF`, `CNPJ`, `Mobile` and `LandLine` read the JSON that 8.0.0 wrote, next to the 10.x string: `{"Number":"..","CheckNumber":".."}` for `CPF` and `CNPJ`, and `{"Raw":"..","CountryCode":"..","AreaCode":"..","Number":".."}` for `Mobile` and `LandLine`. `PhoneNumberFactory.CreateMobile` and `CreateLandLine` read both shapes as well. Data written by 8.0.0 (database, cache, other services) no longer throws `JsonException`.
 - The publish workflow referenced the `NUGET_API_KEY` secret, which no longer exists in the repository. The next tag would have failed at the push step.
 
 ### Security

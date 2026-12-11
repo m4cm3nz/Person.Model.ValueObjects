@@ -665,21 +665,52 @@ under "Breaking changes" in the [CHANGELOG](https://github.com/m4cm3nz/Person.Mo
 
 ## Migration
 
-- **From 8.x to 10.x:** see the "Breaking changes" of
-  [10.0.0 in the CHANGELOG](https://github.com/m4cm3nz/Person.Model.ValueObjects/blob/master/CHANGELOG.md#1000---2026-06-09).
-  In short:
+- **From 8.x to 10.x:** see "Upgrading from 8.x" below. Version 10.0.2 restored the 8.0.0 members and JSON
+  read compatibility. The "Breaking changes" of
+  [10.0.0 in the CHANGELOG](https://github.com/m4cm3nz/Person.Model.ValueObjects/blob/master/CHANGELOG.md#1000---2026-06-09)
+  list what changed in 10.0.0. In short (the items marked "restored" work again in 10.0.2, see below):
   - `[Serializable]` was removed from all value objects.
   - `CNPJ`: lowercase letters throw `ArgumentOutOfRangeException` instead of being silently uppercased, and
     `ToString()` uses the alphanumeric mask for all formats (`AB.123.456/0001-10`).
   - `CNPJ` and `CPF`: `IsNumeric`, `IsFourteenLength` / `IsElevenLength`, `IsOutOfRange`, `GetNumberFrom` and
-    `GetCheckNumberFrom` were removed. Use the `Number` and `CheckNumber` properties.
+    `GetCheckNumberFrom` were removed in 10.0.0 (restored, `[Obsolete]`, in 10.0.2). Use `CPF.IsValid` and the
+    `Number` and `CheckNumber` properties.
   - `LandLine` and `Mobile`: `Raw` always returns `CountryCode + AreaCode + Number`, `ToString()` returns
-    `+55 (51) 3635-2520` (was `+55 (51 3635 2520)`), and `GetOnlyNumbersFrom` was removed.
+    `+55 (51) 3635-2520` (was `+55 (51 3635 2520)`), and `GetOnlyNumbersFrom` was removed in 10.0.0 (restored, `[Obsolete]`, in 10.0.2).
   - `LandLineConverter` and `MobileConverter` write a plain JSON string instead of a JSON object. Payloads
-    written by 8.x are **not** compatible. `LandLineConverter` is now a `JsonConverter<LandLine>`; property-level
+    written by 8.x are read again since 10.0.2 (see below), but 10.x writes strings. `LandLineConverter` is now a `JsonConverter<LandLine>`; property-level
     `[JsonConverter(typeof(LandLineConverter))]` annotations remain valid but are no longer needed.
   - `CardNumber.Number` was removed: use `(string)card`. `CardNumber.ToString()` returns the masked number:
     use `ToFormatted()` for the full number.
+
+### Upgrading from 8.x
+
+Since 10.0.2, code and data of 8.0.0 keep working with 10.x:
+
+- **Restored members.** The members that 10.0.0 removed are back with the 8.0.0 signatures and behavior, marked
+  `[Obsolete]`: `CPF` and `CNPJ` (`IsOutOfRange`, `IsNumeric`, `IsElevenLength` / `IsFourteenLength`,
+  `GetNumberFrom`, `GetCheckNumberFrom`), `LandLine.GetOnlyNumbersFrom`, `Mobile.GetOnlyNumbersFrom` and
+  `Json.PhoneNumberFactory.Write`. The setters of `CPF.Number`, `CPF.CheckNumber` and `Mobile.CountryCode` are back
+  too (C# cannot mark a setter alone as `[Obsolete]`: their XML docs say not to use them). Plan to move off them: a future major
+  version will remove them. One difference stays: `Json.LandLineConverter` derives from `JsonConverter<LandLine>`
+  (8.0.0: `JsonConverter<LandLine?>`). `[JsonConverter(typeof(LandLineConverter))]` and
+  `options.Converters.Add(new LandLineConverter())` work with both.
+- **JSON read.** The converters of `CPF`, `CNPJ`, `Mobile` and `LandLine` accept the 10.x string and the object
+  that 8.0.0 wrote: `{"Number":"..","CheckNumber":".."}` for `CPF` and `CNPJ`, and
+  `{"Raw":"..","CountryCode":"..","AreaCode":"..","Number":".."}` for `Mobile` and `LandLine` (read from `Raw`).
+- **JSON write.** 10.x still writes strings. If a service that runs 8.0.0 reads your JSON, opt in to the 8.0.0 shape:
+
+  ```csharp
+  using Person.Model.ValueObjects.Json;
+
+  var options = new JsonSerializerOptions().UseLegacyJsonFormat();
+  var json = JsonSerializer.Serialize(subscriber, options);
+  // "Cpf":{"Number":"529982247","CheckNumber":"25"}, "Mobile":{"Raw":"5551936351064","CountryCode":"55",...}
+  ```
+
+  In the phone objects, `Raw` is the canonical digits-only form, because 10.x does not keep the original input
+  (8.0.0 wrote the text as the caller typed it). Call it before the first serialization: `JsonSerializerOptions`
+  is read-only after first use.
 
 ## Building and testing
 
@@ -696,7 +727,8 @@ dotnet pack Person.Model.ValueObjects/Person.Model.ValueObjects.csproj -c Releas
 ```
 
 `dotnet pack` also runs package validation against the last published version and fails when the public API
-breaks.
+breaks. To check the public API against 8.0.0, run `eng/check-api-compat.sh` (it needs the .NET 10 SDK and network
+access; CI runs it on every change).
 
 ## Contributing
 

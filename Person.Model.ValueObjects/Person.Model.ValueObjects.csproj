@@ -23,8 +23,8 @@
 		<NoWarn>$(NoWarn);CS1591</NoWarn>
 		<EnablePackageValidation>true</EnablePackageValidation>
 		<PackageValidationBaselineVersion>10.0.1</PackageValidationBaselineVersion>
-		<Version>10.0.1</Version>
-		<AssemblyVersion>10.0.1.0</AssemblyVersion>
+		<Version>10.0.2</Version>
+		<AssemblyVersion>10.0.2.0</AssemblyVersion>
 	</PropertyGroup>
 
 	<ItemGroup>

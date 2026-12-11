@@ -10,6 +10,8 @@ namespace Person.Model.ValueObjects.Json
     {
         public override LandLine Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
         {
+            if (reader.TokenType == JsonTokenType.StartObject)
+                return new(LegacyJson.ReadPhoneRaw(ref reader, "LandLine")); // 8.0.0 shape
             if (reader.TokenType != JsonTokenType.String)
                 throw new JsonException($"Expected a JSON string for LandLine, got {reader.TokenType}.");
             return new(reader.GetString()!);

@@ -12,6 +12,8 @@ namespace Person.Model.ValueObjects.Json
         {
             if (reader.TokenType == JsonTokenType.Null)
                 throw new JsonException("CNPJ cannot be null. Use CNPJ? for nullable.");
+            if (reader.TokenType == JsonTokenType.StartObject)
+                return new(LegacyJson.ReadNumberAndCheckNumber(ref reader, "CNPJ")); // 8.0.0 shape
             if (reader.TokenType != JsonTokenType.String)
                 throw new JsonException($"Expected a JSON string for CNPJ, got {reader.TokenType}.");
             return new(reader.GetString()!);

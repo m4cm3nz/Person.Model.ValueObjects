@@ -29,5 +29,8 @@ jobs:
       - name: Build
         run: dotnet build -c Release --no-restore
 
+      - name: Public API compatibility with 8.0.0
+        run: eng/check-api-compat.sh
+
       - name: Test
         run: dotnet test -c Release --no-build --logger "console;verbosity=normal"

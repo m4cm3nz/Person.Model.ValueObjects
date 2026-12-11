@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Suppressions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <!-- Accepted difference (decision of the maintainer, 2026-12-11): in 8.0.0, LandLineConverter derives from
+       JsonConverter<LandLine?> (Nullable<LandLine>). Since 10.0.0 it derives from JsonConverter<LandLine>,
+       which is the correct base for a struct converter. Usual use works with both bases:
+       [JsonConverter(typeof(LandLineConverter))] and JsonSerializerOptions.Converters.Add(new LandLineConverter()).
+       Only code that assigns the converter to a variable of type JsonConverter<LandLine?> breaks. -->
+  <Suppression>
+    <DiagnosticId>CP0007</DiagnosticId>
+    <Target>T:Person.Model.ValueObjects.Json.LandLineConverter</Target>
+  </Suppression>
+</Suppressions>
