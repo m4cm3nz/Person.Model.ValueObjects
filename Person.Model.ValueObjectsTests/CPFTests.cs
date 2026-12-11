@@ -106,7 +106,7 @@ namespace Person.Model.ValueObjects.Tests
         [Test]
         public void IsValidReturnsFalseForNullTest()
         {
-            Assert.That(CPF.IsValid(null), Is.False);
+            Assert.That(CPF.IsValid(null!), Is.False);
         }
 
         // ------------------------------------------------------------------ //
@@ -132,7 +132,7 @@ namespace Person.Model.ValueObjects.Tests
         {
             CPF? cpf = null;
 
-            Assert.Throws<InvalidOperationException>(() => { var _ = cpf.Value; });
+            Assert.Throws<InvalidOperationException>(() => { var _ = cpf!.Value; });
         }
 
         // ------------------------------------------------------------------ //
@@ -197,7 +197,7 @@ namespace Person.Model.ValueObjects.Tests
         [Test]
         public void NullImplicitAssignmentShouldThrowInvalidOperationTest()
         {
-            Assert.Throws<InvalidOperationException>(() => { CPF cpf = (string)null; });
+            Assert.Throws<InvalidOperationException>(() => { CPF cpf = (string)null!; });
         }
 
         // ------------------------------------------------------------------ //

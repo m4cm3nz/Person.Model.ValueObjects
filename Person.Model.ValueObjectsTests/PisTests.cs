@@ -139,7 +139,7 @@ namespace Person.Model.ValueObjects.Tests
         {
             PIS? pis = null;
 
-            Assert.Throws<InvalidOperationException>(() => { var _ = pis.Value; });
+            Assert.Throws<InvalidOperationException>(() => { var _ = pis!.Value; });
         }
 
         // ------------------------------------------------------------------ //
@@ -192,7 +192,7 @@ namespace Person.Model.ValueObjects.Tests
         [Test]
         public void NullImplicitAssignmentShouldThrowInvalidOperationTest()
         {
-            Assert.Throws<InvalidOperationException>(() => { PIS pis = (string)null; });
+            Assert.Throws<InvalidOperationException>(() => { PIS pis = (string)null!; });
         }
 
         // ------------------------------------------------------------------ //
@@ -332,7 +332,7 @@ namespace Person.Model.ValueObjects.Tests
             var json   = JsonSerializer.Serialize(original);
             var result = JsonSerializer.Deserialize<System.Text.Json.Nodes.JsonObject>(json);
 
-            Assert.That(result["Pis"].GetValue<string>(), Is.EqualTo("12345678919"));
+            Assert.That(result!["Pis"]!.GetValue<string>(), Is.EqualTo("12345678919"));
         }
     }
 }

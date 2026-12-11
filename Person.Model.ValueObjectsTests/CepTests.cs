@@ -134,7 +134,7 @@ namespace Person.Model.ValueObjects.Tests
         {
             CEP? cep = null;
 
-            Assert.Throws<InvalidOperationException>(() => { var _ = cep.Value; });
+            Assert.Throws<InvalidOperationException>(() => { var _ = cep!.Value; });
         }
 
         // ------------------------------------------------------------------ //
@@ -177,7 +177,7 @@ namespace Person.Model.ValueObjects.Tests
         [Test]
         public void NullImplicitAssignmentShouldThrowInvalidOperationTest()
         {
-            Assert.Throws<InvalidOperationException>(() => { CEP cep = (string)null; });
+            Assert.Throws<InvalidOperationException>(() => { CEP cep = (string)null!; });
         }
 
         [Test]
@@ -280,7 +280,7 @@ namespace Person.Model.ValueObjects.Tests
             var json = JsonSerializer.Serialize(original);
             var result = JsonSerializer.Deserialize<System.Text.Json.Nodes.JsonObject>(json);
 
-            Assert.That(result["Cep"].GetValue<string>(), Is.EqualTo("01310100"));
+            Assert.That(result!["Cep"]!.GetValue<string>(), Is.EqualTo("01310100"));
         }
     }
 }

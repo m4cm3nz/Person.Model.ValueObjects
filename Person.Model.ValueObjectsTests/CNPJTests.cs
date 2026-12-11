@@ -128,7 +128,7 @@ namespace Person.Model.ValueObjects.Tests
         public void CNPJCanBeSetToNullableBehaviorTest(string value)
         {
             CNPJ? cnpj = value;
-            Assert.That((string)cnpj.Value, Is.EqualTo(value));
+            Assert.That((string)cnpj!.Value, Is.EqualTo(value));
             Assert.That(cnpj.HasValue, Is.True);
 
             cnpj = null;
@@ -146,7 +146,7 @@ namespace Person.Model.ValueObjects.Tests
         public void NullCNPJShouldThrowWhenAccessingValueTest()
         {
             CNPJ? cnpj = null;
-            Assert.Throws<InvalidOperationException>(() => { var _ = cnpj.Value; });
+            Assert.Throws<InvalidOperationException>(() => { var _ = cnpj!.Value; });
         }
 
         // ------------------------------------------------------------------ //

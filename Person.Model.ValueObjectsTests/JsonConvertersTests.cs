@@ -9,7 +9,7 @@ namespace Person.Model.ValueObjects.Tests
 {
     internal class DummyObject
     {
-        public string Name { get; set; }
+        public string Name { get; set; } = null!;
         [JsonConverter(typeof(MobileConverter))]
         public Mobile Mobile { get; set; }
         [JsonConverter(typeof(LandLineConverter))]
@@ -18,7 +18,7 @@ namespace Person.Model.ValueObjects.Tests
 
     internal class DummySubscriber
     {
-        public string Name { get; set; }
+        public string Name { get; set; } = null!;
         [JsonConverter(typeof(CpfConverter))]
         public CPF Cpf { get; set; }
         [JsonConverter(typeof(CnpjConverter))]
@@ -28,7 +28,7 @@ namespace Person.Model.ValueObjects.Tests
     // No [JsonConverter] attributes — relies entirely on the struct-level [JsonConverter] attribute.
     internal class DummyWithAutoConverters
     {
-        public string Name { get; set; }
+        public string Name { get; set; } = null!;
         public CPF Cpf { get; set; }
         public CNPJ Cnpj { get; set; }
         public Mobile Mobile { get; set; }
@@ -59,7 +59,7 @@ namespace Person.Model.ValueObjects.Tests
             var json = JsonSerializer.Serialize(original);
             var result = JsonSerializer.Deserialize<DummyWithAutoConverters>(json);
 
-            Assert.That(result.Cpf, Is.EqualTo(original.Cpf));
+            Assert.That(result!.Cpf, Is.EqualTo(original.Cpf));
             Assert.That(result.Cnpj, Is.EqualTo(original.Cnpj));
             Assert.That(result.Mobile, Is.EqualTo(original.Mobile));
             Assert.That(result.LandLine, Is.EqualTo(original.LandLine));
@@ -80,7 +80,7 @@ namespace Person.Model.ValueObjects.Tests
 
             var newDummy = JsonSerializer.Deserialize<DummyObject>(stream);
 
-            Assert.That(newDummy.Mobile, Is.EqualTo(dummyObject.Mobile));
+            Assert.That(newDummy!.Mobile, Is.EqualTo(dummyObject.Mobile));
             Assert.That(newDummy.LandLine, Is.EqualTo(dummyObject.LandLine));
         }
 
@@ -267,7 +267,7 @@ namespace Person.Model.ValueObjects.Tests
             var json = JsonSerializer.Serialize(subscriber, options);
             var result = JsonSerializer.Deserialize<DummySubscriber>(json, options);
 
-            Assert.That(result.Cpf, Is.EqualTo(subscriber.Cpf));
+            Assert.That(result!.Cpf, Is.EqualTo(subscriber.Cpf));
             Assert.That(result.Cnpj, Is.EqualTo(subscriber.Cnpj));
         }
 

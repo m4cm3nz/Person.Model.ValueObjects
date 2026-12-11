@@ -95,9 +95,9 @@ namespace Person.Model.ValueObjects.Tests
         [Test]
         [TestCase(null)]
         [TestCase("")]
-        public void NullOrEmptyShouldThrowArgumentNullTest(string phone)
+        public void NullOrEmptyShouldThrowArgumentNullTest(string? phone)
         {
-            Assert.Throws<ArgumentNullException>(() => new LandLine(phone));
+            Assert.Throws<ArgumentNullException>(() => new LandLine(phone!));
         }
 
         // ------------------------------------------------------------------ //
@@ -107,7 +107,7 @@ namespace Person.Model.ValueObjects.Tests
         [Test]
         public void NullImplicitAssignmentShouldThrowInvalidOperationTest()
         {
-            Assert.Throws<InvalidOperationException>(() => { LandLine _ = (string)null; });
+            Assert.Throws<InvalidOperationException>(() => { LandLine _ = (string)null!; });
         }
 
         // ------------------------------------------------------------------ //

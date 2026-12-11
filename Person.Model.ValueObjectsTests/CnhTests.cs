@@ -149,7 +149,7 @@ namespace Person.Model.ValueObjects.Tests
         {
             CNH? cnh = null;
 
-            Assert.Throws<InvalidOperationException>(() => { var _ = cnh.Value; });
+            Assert.Throws<InvalidOperationException>(() => { var _ = cnh!.Value; });
         }
 
         // ------------------------------------------------------------------ //
@@ -192,7 +192,7 @@ namespace Person.Model.ValueObjects.Tests
         [Test]
         public void NullImplicitAssignmentShouldThrowInvalidOperationTest()
         {
-            Assert.Throws<InvalidOperationException>(() => { CNH cnh = (string)null; });
+            Assert.Throws<InvalidOperationException>(() => { CNH cnh = (string)null!; });
         }
 
         // ------------------------------------------------------------------ //
@@ -323,7 +323,7 @@ namespace Person.Model.ValueObjects.Tests
             var json   = JsonSerializer.Serialize(original);
             var result = JsonSerializer.Deserialize<System.Text.Json.Nodes.JsonObject>(json);
 
-            Assert.That(result["Cnh"].GetValue<string>(), Is.EqualTo("84718735264"));
+            Assert.That(result!["Cnh"]!.GetValue<string>(), Is.EqualTo("84718735264"));
         }
     }
 }
