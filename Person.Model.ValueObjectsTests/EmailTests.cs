@@ -213,7 +213,7 @@ namespace Person.Model.ValueObjects.Tests
         {
             Email? email = null;
 
-            Assert.Throws<InvalidOperationException>(() => { var _ = email.Value; });
+            Assert.Throws<InvalidOperationException>(() => { var _ = email!.Value; });
         }
 
         // ------------------------------------------------------------------ //
@@ -266,7 +266,7 @@ namespace Person.Model.ValueObjects.Tests
         [Test]
         public void NullImplicitAssignmentShouldThrowInvalidOperationTest()
         {
-            Assert.Throws<InvalidOperationException>(() => { Email email = (string)null; });
+            Assert.Throws<InvalidOperationException>(() => { Email email = (string)null!; });
         }
 
         // ------------------------------------------------------------------ //
@@ -395,7 +395,7 @@ namespace Person.Model.ValueObjects.Tests
             var json   = JsonSerializer.Serialize(original);
             var result = JsonSerializer.Deserialize<System.Text.Json.Nodes.JsonObject>(json);
 
-            Assert.That(result["Email"].GetValue<string>(), Is.EqualTo("user@example.com"));
+            Assert.That(result!["Email"]!.GetValue<string>(), Is.EqualTo("user@example.com"));
         }
     }
 }

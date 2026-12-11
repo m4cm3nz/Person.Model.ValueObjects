@@ -88,7 +88,7 @@ namespace Person.Model.ValueObjects.Tests
         [Test]
         public void IsValidReturnsFalseForNullTest()
         {
-            Assert.That(CardNumber.IsValid(null), Is.False);
+            Assert.That(CardNumber.IsValid(null!), Is.False);
         }
 
         [Test]
@@ -171,7 +171,7 @@ namespace Person.Model.ValueObjects.Tests
         [Test]
         public void NullShouldThrowArgumentNullTest()
         {
-            Assert.Throws<ArgumentNullException>(() => { CardNumber _ = new CardNumber(null); });
+            Assert.Throws<ArgumentNullException>(() => { CardNumber _ = new CardNumber(null!); });
         }
 
         // ------------------------------------------------------------------ //
@@ -192,7 +192,7 @@ namespace Person.Model.ValueObjects.Tests
             var json = JsonSerializer.Serialize(dummy, options);
             var newDummy = JsonSerializer.Deserialize<DummyCard>(json, options);
 
-            Assert.That(newDummy.CardNumber, Is.EqualTo(dummy.CardNumber));
+            Assert.That(newDummy!.CardNumber, Is.EqualTo(dummy.CardNumber));
         }
 
         // ------------------------------------------------------------------ //
@@ -210,7 +210,7 @@ namespace Person.Model.ValueObjects.Tests
             var json = JsonSerializer.Serialize(dummy);
             var newDummy = JsonSerializer.Deserialize<DummyCardWithAttribute>(json);
 
-            Assert.That(newDummy.CardNumber, Is.EqualTo(dummy.CardNumber));
+            Assert.That(newDummy!.CardNumber, Is.EqualTo(dummy.CardNumber));
         }
     }
 }
