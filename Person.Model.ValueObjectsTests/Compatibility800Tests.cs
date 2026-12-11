@@ -34,6 +34,12 @@ namespace Person.Model.ValueObjects.Tests
         // LandLine("+55 51 3635-2520") with LandLineConverter (the same output for LandLine? with a value).
         private const string LandLine800 = """{"Raw":"+55 51 3635-2520","CountryCode":"55","AreaCode":"51","Number":"36352520"}""";
 
+        // Written by 10.0.2 with UseLegacyJsonFormat() and read back with the real 8.0.0 package (MobileConverter and
+        // LandLineConverter registered): 8.0.0 parsed these strings into the same CountryCode, AreaCode and Number.
+        // The digits-only Raw is accepted by the 8.0.0 constructors.
+        private const string Mobile10Legacy = """{"Raw":"5551936351064","CountryCode":"55","AreaCode":"51","Number":"936351064"}""";
+        private const string LandLine10Legacy = """{"Raw":"555136352520","CountryCode":"55","AreaCode":"51","Number":"36352520"}""";
+
         private const string CpfValue = "52998224725";
         private const string CnpjValue = "11222333000181";
 
@@ -170,12 +176,10 @@ namespace Person.Model.ValueObjects.Tests
         {
             // 8.0.0 kept the original input in Raw; 10.x keeps only the canonical digits.
             // Every other property, and the property order, are the same as in 8.0.0.
-            Assert.That(JsonSerializer.Serialize(new Mobile("(51) 93635-1064"), Legacy()),
-                Is.EqualTo("""{"Raw":"5551936351064","CountryCode":"55","AreaCode":"51","Number":"936351064"}"""));
-            Assert.That(JsonSerializer.Serialize(new LandLine("+55 51 3635-2520"), Legacy()),
-                Is.EqualTo("""{"Raw":"555136352520","CountryCode":"55","AreaCode":"51","Number":"36352520"}"""));
-            Assert.That(JsonSerializer.Serialize((LandLine?)new LandLine("+55 51 3635-2520"), Legacy()),
-                Is.EqualTo("""{"Raw":"555136352520","CountryCode":"55","AreaCode":"51","Number":"36352520"}"""));
+            Assert.That(JsonSerializer.Serialize(new Mobile("(51) 93635-1064"), Legacy()), Is.EqualTo(Mobile10Legacy));
+            Assert.That(JsonSerializer.Serialize(new Mobile("+55 51 93635-1064"), Legacy()), Is.EqualTo(Mobile10Legacy));
+            Assert.That(JsonSerializer.Serialize(new LandLine("+55 51 3635-2520"), Legacy()), Is.EqualTo(LandLine10Legacy));
+            Assert.That(JsonSerializer.Serialize((LandLine?)new LandLine("+55 51 3635-2520"), Legacy()), Is.EqualTo(LandLine10Legacy));
             Assert.That(JsonSerializer.Serialize((LandLine?)null, Legacy()), Is.EqualTo("null"));
         }
 

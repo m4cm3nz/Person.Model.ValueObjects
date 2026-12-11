@@ -26,23 +26,23 @@ namespace Person.Model.ValueObjects
 
         /// <summary>
         /// The first 9 digits: taxpayer root.
-        /// The setter exists only for compatibility with 8.0.0; do not use it. It does not validate
-        /// the value, and a future major version will remove it. Create a new <see cref="CPF"/> instead.
+        /// The setter is kept for compatibility with 8.0.0. It does not validate the value.
         /// </summary>
         public string Number
         {
             get => _number;
+            [Obsolete("Kept for compatibility with 8.0.0. The setter does not validate the value. Create a new CPF instead.")]
             set { _number = value; _raw = Join(_number, _checkNumber); }
         }
 
         /// <summary>
         /// The 2 check digits.
-        /// The setter exists only for compatibility with 8.0.0; do not use it. It does not validate
-        /// the value, and a future major version will remove it. Create a new <see cref="CPF"/> instead.
+        /// The setter is kept for compatibility with 8.0.0. It does not validate the value.
         /// </summary>
         public string CheckNumber
         {
             get => _checkNumber;
+            [Obsolete("Kept for compatibility with 8.0.0. The setter does not validate the value. Create a new CPF instead.")]
             set { _checkNumber = value; _raw = Join(_number, _checkNumber); }
         }
 

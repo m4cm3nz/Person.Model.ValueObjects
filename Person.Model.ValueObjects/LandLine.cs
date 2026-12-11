@@ -15,7 +15,7 @@ namespace Person.Model.ValueObjects
     /// </para>
     /// </summary>
     [JsonConverter(typeof(LandLineConverter))]
-    public struct LandLine : IPhoneNumber, IEquatable<LandLine>
+    public readonly struct LandLine : IPhoneNumber, IEquatable<LandLine>
     {
         private const int MaxInputLength = 30;
         private const string InvalidMessage =

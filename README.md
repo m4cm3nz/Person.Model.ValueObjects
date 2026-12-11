@@ -691,8 +691,7 @@ Since 10.0.2, code and data of 8.0.0 keep working with 10.x:
   `[Obsolete]`: `CPF` and `CNPJ` (`IsOutOfRange`, `IsNumeric`, `IsElevenLength` / `IsFourteenLength`,
   `GetNumberFrom`, `GetCheckNumberFrom`), `LandLine.GetOnlyNumbersFrom`, `Mobile.GetOnlyNumbersFrom` and
   `Json.PhoneNumberFactory.Write`. The setters of `CPF.Number`, `CPF.CheckNumber` and `Mobile.CountryCode` are back
-  too (C# cannot mark a setter alone as `[Obsolete]`: their XML docs say not to use them). Plan to move off them: a future major
-  version will remove them. One difference stays: `Json.LandLineConverter` derives from `JsonConverter<LandLine>`
+  too, with `[Obsolete]` on the setter only. Plan to move off them. One difference stays: `Json.LandLineConverter` derives from `JsonConverter<LandLine>`
   (8.0.0: `JsonConverter<LandLine?>`). `[JsonConverter(typeof(LandLineConverter))]` and
   `options.Converters.Add(new LandLineConverter())` work with both.
 - **JSON read.** The converters of `CPF`, `CNPJ`, `Mobile` and `LandLine` accept the 10.x string and the object
