@@ -9,8 +9,17 @@
 - `Email` value object: email address validated against a practical subset of RFC 5321/5322. Normalized to lowercase on construction. Exposes `Local` and `Domain` properties.
 - `CNH` value object: Brazilian driver's license number (Carteira Nacional de Habilitação), 11-digit numeric with two weighted check digits per the SENATRAN algorithm (Resolução CONTRAN nº 541/2015). No standard display mask — stored and serialized as plain digits.
 
+### Added
+
+- `LICENSE` file (MIT). The package already declared the MIT license expression; GitHub now detects it too.
+- `.editorconfig` and `.github/dependabot.yml`, shared with the other `Infrastructure.Data.*` and `Person.Model.*` repositories. Dependabot checks NuGet packages and GitHub Actions every week.
+- Package validation: `dotnet pack` compares the package with the published `10.0.1` and fails when the public API breaks.
+- The package includes the XML documentation file.
+
 ### Changed
 
+- Package metadata: `NeutralLanguage` is `en` (the library has no resource files, so no runtime lookup changes), explicit `PackageId` and `Title`, and updated `Description` and `PackageTags`.
+- `dotnet build` no longer creates a `.nupkg` (`GeneratePackageOnBuild` removed). The publish workflow runs `dotnet pack` explicitly.
 - CI, publish and Pages workflows aligned with the shared workflow standard: `actions/checkout@v7.0.1`, `actions/setup-dotnet@v6.1.0`, .NET `10.0.x`.
 - The publish workflow runs only on `v*.*.*` tags, fails when the tag does not match the csproj `<Version>`, runs the tests, and packs only the library to `./nupkg`.
 
