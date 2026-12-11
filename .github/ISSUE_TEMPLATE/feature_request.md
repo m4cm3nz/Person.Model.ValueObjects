@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest an improvement to an existing value object
+about: Suggest an improvement or a new feature
 labels: feature
 ---
 
