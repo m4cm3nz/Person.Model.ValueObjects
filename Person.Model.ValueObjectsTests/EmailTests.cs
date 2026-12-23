@@ -122,12 +122,12 @@ namespace Person.Model.ValueObjects.Tests
         }
 
         [Test]
-        public void DefaultEmailImplicitConversionToStringReturnsEmptyTest()
+        public void DefaultEmailImplicitConversionToStringReturnsNullTest()
         {
             Email email = default;
-            string result = email;
+            string? result = email;
 
-            Assert.That(result, Is.EqualTo(string.Empty));
+            Assert.That(result, Is.Null);
         }
 
         // ------------------------------------------------------------------ //
@@ -361,6 +361,26 @@ namespace Person.Model.ValueObjects.Tests
             options.Converters.Add(new EmailConverter());
 
             Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<Email>("42", options));
+        }
+
+        [Test]
+        public void EmailConverterThrowsOnDefaultValueTest()
+        {
+            Assert.Throws<JsonException>(() => JsonSerializer.Serialize(default(Email)));
+        }
+
+        [Test]
+        public void EmailConverterThrowsOnDefaultPropertyTest()
+        {
+            var contact = new { Email = default(Email) };
+
+            Assert.Throws<JsonException>(() => JsonSerializer.Serialize(contact));
+        }
+
+        [Test]
+        public void NullableEmailNullSerializesAsJsonNullTest()
+        {
+            Assert.That(JsonSerializer.Serialize<Email?>(null), Is.EqualTo("null"));
         }
 
         [Test]

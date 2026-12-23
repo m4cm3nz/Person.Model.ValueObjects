@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Fixed
+
+- `default(Email)` converts to a `null` `string`, like the other value objects, instead of `""`. `EmailConverter` therefore throws `JsonException` for an uninitialized `Email` instead of writing `""`, which it could not read back. `ToString()`, `Local` and `Domain` still return an empty string. Use `Email?` for an optional address (#29).
+
 ## [10.0.2] - 2026-12-11
 
 ### Added
